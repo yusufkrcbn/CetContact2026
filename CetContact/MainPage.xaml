@@ -1,46 +1,144 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="CetContact.MainPage"
              xmlns:models="clr-namespace:CetContact.Models"
              xmlns:vm="clr-namespace:CetContact.ViewModels"
-             x:DataType="vm:ContactViewModel">
+             x:Class="CetContact.MainPage"
+             x:DataType="vm:ContactViewModel"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="Container"
+             BackgroundColor="#FFFFFF">
 
-    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="16">
+    <ContentPage.Resources>
+        <Color x:Key="Accent">#E52942</Color>
+        <Color x:Key="Rose">#FFF0F2</Color>
+        <Color x:Key="Ink">#221F25</Color>
+        <Color x:Key="Muted">#625C65</Color>
+        <Color x:Key="Card">#F5F4F6</Color>
 
-        <!-- Form -->
-        <VerticalStackLayout Grid.Row="0" Spacing="8">
-            <Entry Placeholder="Name" Text="{Binding Name}" />
-            <Entry Placeholder="Phone" Keyboard="Telephone" Text="{Binding Phone}" />
-            <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+        <Style x:Key="Field" TargetType="Entry">
+            <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
+            <Setter Property="TextColor" Value="{StaticResource Ink}" />
+            <Setter Property="PlaceholderColor" Value="{StaticResource Muted}" />
+            <Setter Property="HeightRequest" Value="48" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="BackgroundColor" Value="{StaticResource Rose}" />
+            <Setter Property="TextColor" Value="{StaticResource Accent}" />
+        </Style>
+    </ContentPage.Resources>
 
-            <HorizontalStackLayout Spacing="8">
-                <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
-                <Button Text="Delete" Command="{Binding DeleteCommand}" BackgroundColor="IndianRed" />
-                <Button Text="Clear" Command="{Binding ClearCommand}" BackgroundColor="Gray" />
+    <Grid RowDefinitions="*,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" Padding="22,12,22,0" MaximumWidthRequest="560">
+            <HorizontalStackLayout Spacing="10" Padding="0,6,0,10">
+                <Border WidthRequest="34" HeightRequest="34" Padding="8"
+                        BackgroundColor="{StaticResource Accent}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 11">
+                    <Path Fill="White" Aspect="Uniform"
+                          Data="M 12,2 A 4,4 0 1 1 11.99,2 Z M 4,20 C 4,12 20,12 20,20 L 20,22 L 4,22 Z" />
+                </Border>
+                <Label Text="CetContact" FontSize="21" FontAttributes="Bold"
+                       TextColor="{StaticResource Accent}" VerticalOptions="Center" />
             </HorizontalStackLayout>
-        </VerticalStackLayout>
 
-        <!-- List -->
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Contacts}"
-                        SelectionMode="Single"
-                        SelectedItem="{Binding SelectedContact}">
-            <CollectionView.EmptyView>
-                <Label Text="No contacts yet." HorizontalOptions="Center" />
-            </CollectionView.EmptyView>
+            <VerticalStackLayout Grid.Row="1" Spacing="14" Padding="0,8,0,12">
+                <Label Text="Your contacts" FontSize="23" FontAttributes="Bold"
+                       TextColor="{StaticResource Ink}" />
+                <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="4,0">
+                    <SearchBar Placeholder="Search by name, phone or email"
+                               Text="{Binding SearchText}" TextColor="{StaticResource Ink}"
+                               PlaceholderColor="{StaticResource Muted}" />
+                </Border>
+            </VerticalStackLayout>
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:PhoneContact">
-                    <VerticalStackLayout Padding="8">
-                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding PhoneNumber}" />
-                        <Label Text="{Binding Email}" TextColor="Gray" />
-                    </VerticalStackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Contacts}"
+                            SelectionMode="Single" SelectedItem="{Binding SelectedContact, Mode=TwoWay}">
+                <CollectionView.EmptyView>
+                    <Label Text="No contacts found." TextColor="{StaticResource Muted}"
+                           HorizontalOptions="Center" Margin="0,12" />
+                </CollectionView.EmptyView>
 
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:PhoneContact">
+                        <Grid Padding="0,0,0,9">
+                            <Border Padding="12" StrokeThickness="0" StrokeShape="RoundRectangle 15"
+                                    BackgroundColor="{StaticResource Card}">
+                                <Grid ColumnDefinitions="44,*,20" ColumnSpacing="12">
+                                    <Border WidthRequest="42" HeightRequest="42" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 21" BackgroundColor="#FCE0E5">
+                                        <Label Text="{Binding Initial}" FontAttributes="Bold" FontSize="17"
+                                               TextColor="{StaticResource Accent}"
+                                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold"
+                                               FontSize="16" TextColor="{StaticResource Ink}" />
+                                        <Label Text="{Binding PhoneDisplay}" FontSize="13"
+                                               TextColor="{StaticResource Muted}" />
+                                        <Label Text="{Binding Email}" FontSize="12"
+                                               TextColor="{StaticResource Muted}" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="›" FontSize="24"
+                                           TextColor="{StaticResource Accent}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <ScrollView Grid.Row="1" SafeAreaEdges="All">
+            <VerticalStackLayout Padding="22,18,22,30" Spacing="12" MaximumWidthRequest="560">
+                <Button Text="Cancel edit" HorizontalOptions="Start" Command="{Binding CancelEditCommand}"
+                        IsVisible="{Binding IsEditingContact}" Style="{StaticResource SecondaryButton}" />
+                <Label Text="{Binding EditorTitle}" FontSize="28" FontAttributes="Bold"
+                       TextColor="{StaticResource Ink}" Margin="0,4,0,6" />
+
+                <Label Text="Name" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                <Entry Placeholder="Full name" MaxLength="100" Text="{Binding Name}" Style="{StaticResource Field}" />
+
+                <Label Text="Phone numbers" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding PhoneNumbers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PhoneInput">
+                            <VerticalStackLayout Spacing="3">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Entry Placeholder="Phone number" Keyboard="Numeric" MaxLength="100"
+                                           Text="{Binding Number}" TextChanged="OnPhoneTextChanged"
+                                           Style="{StaticResource Field}" />
+                                    <Button Grid.Column="1" Text="Remove" Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding RemovePhoneCommand,
+                                                Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}},
+                                                x:DataType=vm:ContactViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                                <Label Text="{Binding Warning}" TextColor="{StaticResource Accent}" FontSize="12" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Button Text="+ Add phone number" Command="{Binding AddPhoneCommand}"
+                        Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" />
+                <Label Text="Email" FontAttributes="Bold" TextColor="{StaticResource Ink}" />
+                <Entry Placeholder="user@domain.com" Keyboard="Email" MaxLength="200"
+                       Text="{Binding Email}" Style="{StaticResource Field}" />
+                <Label Text="{Binding EmailWarning}" TextColor="{StaticResource Accent}" FontSize="12" />
+                <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Accent}" FontSize="13" />
+                <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+                <Button Text="Delete contact" Command="{Binding DeleteCommand}"
+                        IsVisible="{Binding IsEditingContact}" Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
+        </ScrollView>
     </Grid>
-
 </ContentPage>
